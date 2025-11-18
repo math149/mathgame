@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Find x — Math Game</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --card:#0b1220;
+    --accent:#6ee7b7;
+    --accent-2:#60a5fa;
+    --muted:#94a3b8;
+    --danger:#fb7185;
+    --glass: rgba(255,255,255,0.04);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:
+    radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,0.06), transparent),
+    radial-gradient(900px 600px at 90% 90%, rgba(110,231,183,0.04), transparent),
+    var(--bg);
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  .wrap{
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    box-sizing:border-box;
+  }
+  .card{
+    width:100%;
+    max-width:960px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:24px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+    display:grid;
+    grid-template-columns: 340px 1fr;
+    gap:20px;
+  }
+  header.title{
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .brand{
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .logo{
+    width:52px;height:52px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;font-weight:700;color:#04203a;
+    box-shadow: 0 6px 20px rgba(96,165,250,0.12);
+    font-size:19px;
+  }
+  h1{margin:0;font-size:20px;letter-spacing:0.2px}
+  p.desc{margin:0;color:var(--muted);font-size:13px}
+  /* left panel */
+  .panel{
+    padding:18px;
+    border-radius:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .stats{
+    display:flex;
+    gap:12px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    flex:1 1 120px;
+    background:var(--glass);
+    padding:10px;border-radius:8px;text-align:center;
+  }
+  .stat .label{font-size:12px;color:var(--muted)}
+  .stat .value{font-size:18px;font-weight:700}
+  .controls{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .controls label{font-size:13px;color:var(--muted)}
+  .select, .btn, .small {
+    width:100%;padding:10px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);color:inherit;
+    font-size:14px;
+  }
+  .btn{
+    cursor:pointer;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#04203a;font-weight:700;border:0;
+    box-shadow: 0 6px 18px rgba(6,10,20,0.35);
+  }
+  .btn.secondary{
+    background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);
+  }
+  .hint{
+    margin-top:12px;font-size:13px;color:var(--muted);
+    background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;
+  }
+  /* right area */
+  .play-area{
+    padding:18px;border-radius:10px;
+    display:flex;flex-direction:column;gap:12px;align-items:stretch;
+    justify-content:flex-start;
+  }
+  .equation-box{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    padding:28px;border-radius:10px;display:flex;flex-direction:column;gap:12px;align-items:center;
+    min-height:160px;justify-content:center;
+  }
+  .equation{
+    font-size:34px;font-weight:700;
+    letter-spacing:1px;
+  }
+  .sub{color:var(--muted);font-size:13px}
+  .form-row{display:flex;gap:12px;width:100%;align-items:center}
+  .input{
+    flex:1;padding:12px;border-radius:10px;border:0;background:rgba(255,255,255,0.03);font-size:16px;color:inherit;
+    outline: none;
+  }
+  .message{height:20px;font-size:14px;color:var(--muted)}
+  .controls-inline{display:flex;gap:10px}
+  .bar{
+    height:10px;border-radius:999px;background:rgba(255,255,255,0.03);overflow:hidden;
+  }
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%;}
+  .footer{
+    display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;padding-top:8px;
+  }
+  .feedback{
+    margin-top:6px;height:28px;font-weight:700;
+  }
+  .correct{color:var(--accent)}
+  .wrong{color:var(--danger)}
+  /* responsive */
+  @media (max-width:880px){
+    .card{grid-template-columns:1fr; padding:16px;}
+    .logo{width:46px;height:46px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" role="application" aria-labelledby="gameTitle">
+    <header class="title">
+      <div class="brand">
+        <div class="logo">x</div>
+        <div>
+          <h1 id="gameTitle">Find x — Math Game</h1>
+          <p class="desc">Solve the equation for <strong>x</strong>. Fast + accurate wins extra points!</p>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div id="bestScore" class="desc">Best: —</div>
+        <div style="font-size:12px;color:var(--muted)">No sign up. Scores saved locally.</div>
+      </div>
+    </header>
+
+    <!-- left: stats & controls -->
+    <aside class="panel" aria-label="Game controls and stats">
+      <div>
+        <strong>Game stats</strong>
+        <div class="stats" style="margin-top:10px">
+          <div class="stat">
+            <div class="label">Score</div>
+            <div id="score" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Streak</div>
+            <div id="streak" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Lives</div>
+            <div id="lives" class="value">3</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" class="select" aria-label="Difficulty">
+          <option value="easy">Easy — simple integers</option>
+          <option value="medium" selected>Medium — negatives & twostep</option>
+          <option value="hard">Hard — larger coefficients</option>
+        </select>
+
+        <label for="mode">Mode</label>
+        <select id="mode" class="select">
+          <option value="time">Timed — 60s rounds</option>
+          <option value="lives">Lives — 3 mistakes allowed</option>
+          <option value="infinite">Infinite — no timer</option>
+        </select>
+
+        <button id="startBtn" class="btn" aria-pressed="false">Start Game</button>
+        <button id="resetBtn" class="btn secondary">Reset Score & Game</button>
+
+        <div class="hint" id="hintBox" aria-live="polite" style="display:none">
+          Hint will appear here when requested.
+        </div>
+      </div>
+    </aside>
+
+    <!-- right: play area -->
+    <main class="play-area" aria-live="polite">
+      <div class="equation-box" aria-hidden="false">
+        <div class="equation" id="equation">Press Start to begin</div>
+        <div class="sub" id="sub">Equation format: ax + b = c</div>
+
+        <div style="width:100%;max-width:680px">
+          <div class="form-row">
+            <input id="answerInput" class="input" type="text" placeholder="Enter value of x (e.g. 3 or 4/5)" aria-label="Answer for x" disabled>
+            <button id="submitBtn" class="btn" disabled>Submit</button>
+            <button id="hintBtn" class="btn secondary" disabled>Show Hint</button>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:8px;align-items:center">
+            <div style="flex:1">
+              <div class="bar" aria-hidden="true"><i id="timerBar" style="width:100%"></i></div>
+            </div>
+            <div style="width:84px;text-align:right" id="timerText">—</div>
+          </div>
+
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;justify-content:space-between">
+        <div class="sub" id="equationInfo">Difficulty: —</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="skipBtn" class="btn secondary" disabled>Skip</button>
+          <button id="giveUpBtn" class="btn secondary" disabled>Give Up</button>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div>Tip: press <kbd>Enter</kbd> to submit. Fraction answers like <code>3/2</code> are allowed.</div>
+        <div id="version" class="sub">v1.0</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/*
+  Find x — Math Game
+  Single-file game (HTML/CSS/JS)
+  Author: ChatGPT
+*/
+(() => {
+  // --- DOM elements
+  const eqEl = document.getElementById('equation');
+  const subEl = document.getElementById('sub');
+  const scoreEl = document.getElementById('score');
+  const streakEl = document.getElementById('streak');
+  const livesEl = document.getElementById('lives');
+  const timerBar = document.getElementById('timerBar');
+  const timerText = document.getElementById('timerText');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const hintBox = document.getElementById('hintBox');
+  const answerInput = document.getElementById('answerInput');
+  const difficultySel = document.getElementById('difficulty');
+  const modeSel = document.getElementById('mode');
+  const skipBtn = document.getElementById('skipBtn');
+  const giveUpBtn = document.getElementById('giveUpBtn');
+  const feedback = document.getElementById('feedback');
+  const bestScoreEl = document.getElementById('bestScore');
+  const equationInfo = document.getElementById('equationInfo');
+
+  // --- game state
+  let score = 0;
+  let streak = 0;
+  let lives = 3;
+  let current = null; // {a,b,c,solution,display}
+  let running = false;
+  let timer = null;
+  let timeLeft = 60;
+  let bestScore = Number(localStorage.getItem('findx_best') || 0);
+  bestScoreEl.textContent = 'Best: ' + (bestScore || '—');
+
+  // utilities
+  function randInt(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+  }
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b]}; return a; }
+
+  // parse fraction or number string to float and normalized fraction string
+  function parseAnswer(str){
+    str = String(str).trim();
+    if(!str.length) return null;
+    // fraction a/b
+    const fracMatch = str.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+    if(fracMatch){
+      const num = parseInt(fracMatch[1],10);
+      const den = parseInt(fracMatch[2],10);
+      if(den===0) return null;
+      return {type:'frac',num,den};
+    }
+    // integer or decimal
+    const n = Number(str);
+    if(!Number.isFinite(n)) return null;
+    // represent as fraction for exactness
+    // try convert decimal to fraction for comparison
+    if(Number.isInteger(n)) return {type:'frac',num:n,den:1};
+    // decimal -> rational approximation
+    const tol = 1e-9;
+    let sign = n<0?-1:1;
+    let x = Math.abs(n);
+    let den=1;
+    while(Math.abs(Math.round(x*den)-x*den) > tol && den < 10000) den*=10;
+    let num = Math.round(x*den)*sign;
+    const g = gcd(num,den);
+    return {type:'frac',num: num/g, den: den/g};
+  }
+
+  function fracToString(num, den){
+    if(den===1) return String(num);
+    return num + '/' + den;
+  }
+
+  function fractionEqual(aNum,aDen,bNum,bDen){
+    return aNum*bDen === bNum*aDen;
+  }
+
+  // equation generation
+  function generateEquation(difficulty){
+    // We generate linear equations of form a*x + b = c
+    // difficulty affects ranges and possibility of negative or fractional solution
+    let a,b,c;
+    if(difficulty==='easy'){
+      // a in 1..8, b,c small, ensure integer solution
+      a = randInt(1,8);
+      const x = randInt(-8,12);
+      b = randInt(-10,10);
+      c = a*x + b;
+      return {a,b,c,solution:x,display:formatEquation(a,b,c)};
+    }
+    if(difficulty==='medium'){
+      // sometimes negative a, b, and two-step forms
+      a = randInt(-10,10);
+      if(a===0) a = 1;
+      const x = randInt(-12,15);
+      b = randInt(-15,15);
+      c = a*x + b;
+      // occasionally produce equations like (a*x - b)/d = c -> but to keep simple, maybe wrap parentheses display
+      return {a,b,c,solution:x,display:formatEquation(a,b,c)};
+    }
+    // hard
+    if(difficulty==='hard'){
+      // allow larger coefficients and fractional solutions
+      // choose integers a,b,c but ensure solution can be fractional
+      a = randInt(-20,20);
+      if(a===0) a=randInt(2,8);
+      // allow the solution to be fraction like p/q
+      const den = randInt(1,8);
+      const xNum = randInt(-40,60);
+      // solution = xNum/den
+      // c = a*solution + b => choose b randomly then compute c
+      b = randInt(-50,50);
+      const cRaw = a*(xNum/den) + b;
+      // ensure cRaw is rational with limited denominator
+      const c = Number(Number(cRaw.toFixed(6))); // keep numeric, we will compute exact solution later
+      const solution = xNum/den;
+      return {a,b,c,solution,display:formatEquation(a,b,c)};
+    }
+    // fallback:
+    return generateEquation('medium');
+  }
+
+  function prettyTerm(coef, variable=true){
+    // returns something like "3x", "-x", "5", etc.
+    if(variable){
+      if(coef===1) return "x";
+      if(coef===-1) return "-x";
+      return coef + "x";
+    } else {
+      return String(coef);
+    }
+  }
+
+  function formatEquation(a,b,c){
+    // builds a nice string e.g. "3x + 5 = 20" with signs
+    const left = [];
+    // a*x
+    left.push(prettyTerm(a,true));
+    // b term
+    if(b!==0){
+      left.push((b>0?"+ ":"- ") + Math.abs(b));
+    }
+    const leftStr = left.join(' ');
+    return `${leftStr} = ${formatNumber(c)}`;
+  }
+
+  function formatNumber(n){
+    // show integer as integer, decimals trimmed
+    if(Number.isInteger(n)) return String(n);
+    return Number(n.toFixed(6)).toString();
+  }
+
+  // solve for x exactly when possible, return as {num,den} reduced
+  function solveExact(a,b,c){
+    // solve a*x + b = c => a*x = c - b => x = (c-b)/a
+    // a,b,c could be decimals (from hard). We'll convert to rational approx
+    // Represent numerator and denom as integers:
+    // We'll try to detect if c is fractional with limited denom; but to be robust:
+    // Compute rational by multiplying by 10000 then reduce
+    const scale = 10000;
+    const A = Math.round(a*scale);
+    const B = Math.round(b*scale);
+    const C = Math.round(c*scale);
+    const num = C - B; // scaled numerator (scale)
+    const den = A; // scaled denominator
+    if(den === 0) return null;
+    // x = num/den, but both scaled by scale -> actual fraction = (num)/(den)  (because both scaled by scale)
+    // reduce:
+    const g = gcd(num, den);
+    const rn = num/g;
+    const rd = den/g;
+    // to produce minimal fraction with positive denominator:
+    if(rd < 0){ return {num:-rn, den:-rd}; }
+    return {num: rn, den: rd};
+  }
+
+  // game flow
+  function startGame(){
+    resetGameState(false);
+    running = true;
+    startBtn.textContent = 'Restart';
+    startBtn.setAttribute('aria-pressed','true');
+    answerInput.disabled = false;
+    submitBtn.disabled = false;
+    hintBtn.disabled = false;
+    skipBtn.disabled = false;
+    giveUpBtn.disabled = false;
+    difficultySel.disabled = true;
+    modeSel.disabled = true;
+    hintBox.style.display = 'none';
+    feedback.textContent = '';
+    generateNext();
+    // mode handling
+    const mode = modeSel.value;
+    if(mode === 'time'){
+      timeLeft = 60;
+      startTimer();
+    } else if(mode === 'lives'){
+      // lives mode: initially 3 lives
+      lives = 3;
+      livesEl.textContent = lives;
+      timerText.textContent = '—';
+      timerBar.style.width = '100%';
+    } else {
+      // infinite
+      timerText.textContent = '—';
+      timerBar.style.width = '100%';
+    }
+  }
+
+  function resetGameState(clearScores=true){
+    score = 0; streak = 0; lives = 3;
+    scoreEl.textContent = score;
+    streakEl.textContent = streak;
+    livesEl.textContent = lives;
+    running = false;
+    stopTimer();
+    answerInput.value = '';
+    answerInput.disabled = true;
+    submitBtn.disabled = true;
+    hintBtn.disabled = true;
+    skipBtn.disabled = true;
+    giveUpBtn.disabled = true;
+    difficultySel.disabled = false;
+    modeSel.disabled = false;
+    startBtn.textContent = 'Start Game';
+    startBtn.setAttribute('aria-pressed','false');
+    if(clearScores){
+      localStorage.removeItem('findx_best');
+      bestScore = 0;
+      bestScoreEl.textContent = 'Best: —';
+    } else {
+      bestScore = Number(localStorage.getItem('findx_best') || 0);
+      bestScoreEl.textContent = 'Best: ' + (bestScore || '—');
+    }
+  }
+
+  function endGame(message){
+    running = false;
+    stopTimer();
+    answerInput.disabled = true;
+    submitBtn.disabled = true;
+    hintBtn.disabled = true;
+    skipBtn.disabled = true;
+    giveUpBtn.disabled = true;
+    difficultySel.disabled = false;
+    modeSel.disabled = false;
+    feedback.innerHTML = `<span class="sub">${message}</span>`;
+    if(score > bestScore){
+      bestScore = score;
+      localStorage.setItem('findx_best', String(bestScore));
+      bestScoreEl.textContent = 'Best: ' + bestScore;
+      feedback.innerHTML += `<div style="margin-top:6px;color:var(--accent)">New best score! 🎉</div>`;
+    }
+  }
+
+  function startTimer(){
+    stopTimer();
+    const mode = modeSel.value;
+    if(mode !== 'time') return;
+    updateTimerUI();
+    timer = setInterval(() => {
+      timeLeft--;
+      if(timeLeft <= 0){
+        timeLeft = 0;
+        updateTimerUI();
+        endGame('Time up! Game over.');
+      } else {
+        updateTimerUI();
+      }
+    }, 1000);
+  }
+
+  function stopTimer(){
+    if(timer){ clearInterval(timer); timer = null; }
+  }
+
+  function updateTimerUI(){
+    const mode = modeSel.value;
+    if(mode === 'time'){
+      timerText.textContent = timeLeft + 's';
+      const pct = Math.max(0, Math.min(100, Math.round(100 * timeLeft / 60)));
+      timerBar.style.width = pct + '%';
+      if(timeLeft < 10) timerBar.style.background = 'linear-gradient(90deg,var(--danger),var(--accent))';
+      else timerBar.style.background = 'linear-gradient(90deg,var(--accent),var(--accent-2))';
+    } else {
+      timerText.textContent = '—';
+      timerBar.style.width = '100%';
+      timerBar.style.background = 'linear-gradient(90deg,var(--accent),var(--accent-2))';
+    }
+  }
+
+  function generateNext(){
+    const diff = difficultySel.value;
+    current = generateEquation(diff);
+    // if odd fractional solution appear in hard, show decimal nicely
+    let display = current.display;
+    eqEl.textContent = display;
+    subEl.textContent = 'Solve for x';
+    equationInfo.textContent = `Difficulty: ${diff[0].toUpperCase() + diff.slice(1)} • Mode: ${modeSel.value}`;
+    answerInput.focus();
+    answerInput.select();
+    hintBox.style.display = 'none';
+    feedback.textContent = '';
+  }
+
+  function giveHint(){
+    if(!current) return;
+    // show algebraic steps
+    const {a,b,c} = current;
+    // step1: a*x + b = c
+    // step2: a*x = c - b
+    // step3: x = (c - b) / a
+    const step1 = `${formatNumber(a)}x ${b>=0?'+ ':'- '}${Math.abs(b)} = ${formatNumber(c)}`;
+    const step2 = `${formatNumber(a)}x = ${formatNumber(c)} ${b>=0?'-':'+'} ${Math.abs(b)} = ${formatNumber(c - b)}`;
+    const solExact = solveExact(a,b,c);
+    let solStr = '';
+    if(solExact){
+      const rn = solExact.num;
+      const rd = solExact.den;
+      // attempt to reduce further: if denominator divisible by scale, convert
+      // produce nice output:
+      if(rd === 1){
+        solStr = `${rn}`;
+      } else {
+        solStr = `${rn}/${rd}`;
+      }
+    } else {
+      solStr = String(formatNumber((c - b)/a));
+    }
+    const step3 = `x = (${formatNumber(c)} ${b>=0?'-':'+'} ${Math.abs(formatNumber(b))}) / ${formatNumber(a)} = ${solStr}`;
+    hintBox.style.display = 'block';
+    hintBox.innerHTML = `<strong>Steps</strong><br>${step1}<br>${step2}<br>${step3}`;
+  }
+
+  function checkAnswer(raw){
+    if(!current) return;
+    raw = String(raw).trim();
+    if(!raw.length){
+      feedback.textContent = 'Please enter an answer.';
+      feedback.className = 'wrong';
+      return;
+    }
+    const parsed = parseAnswer(raw);
+    if(!parsed){
+      feedback.textContent = 'Invalid number or fraction format.';
+      feedback.className = 'wrong';
+      return;
+    }
+    // compute exact correct fraction
+    const sol = solveExact(current.a,current.b,current.c);
+    if(!sol){
+      feedback.textContent = 'Equation invalid (division by zero).';
+      feedback.className = 'wrong';
+      return;
+    }
+    // parsed -> numerator & denominator
+    const pNum = parsed.num;
+    const pDen = parsed.den;
+    const correct = sol; // scaled by scale (10000) reduction done in solveExact
+    // The solveExact used scaling. To compare correctly, compare as floats with tolerance OR cross-multiply using same scale.
+    // Instead compute float and compare close:
+    const userValue = pNum / pDen;
+    const correctValue = correct.num / correct.den;
+    const close = Math.abs(userValue - correctValue) < 1e-6;
+    if(close){
+      // correct
+      streak += 1;
+      score += 10 + Math.min(50, Math.floor((60 - timeLeft) * 0.2)) + (streak>3?streak*2:0);
+      feedback.innerHTML = `<span class="correct">Correct! x = ${formatNumber(correctValue)}</span>`;
+      feedback.className = 'correct';
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      if(modeSel.value === 'time'){
+        // small time bonus
+        timeLeft = Math.min(60, timeLeft + 3);
+        updateTimerUI();
+      }
+      // next question after small delay
+      setTimeout(() => {
+        generateNext();
+      }, 750);
+    } else {
+      // wrong
+      streak = 0;
+      feedback.innerHTML = `<span class="wrong">Wrong. Try again or press Give Up.</span>`;
+      feedback.className = 'wrong';
+      streakEl.textContent = streak;
+      if(modeSel.value === 'lives'){
+        lives -= 1;
+        livesEl.textContent = lives;
+        if(lives <= 0){
+          endGame('No lives left. Game over.');
+          return;
+        }
+      } else if(modeSel.value === 'time'){
+        // small penalty
+        timeLeft = Math.max(0, timeLeft - 5);
+        updateTimerUI();
+        if(timeLeft === 0) endGame('Time up! Game over.');
+      } else {
+        // infinite mode: small score penalty
+        score = Math.max(0, score - 3);
+        scoreEl.textContent = score;
+      }
+    }
+  }
+
+  // event listeners
+  startBtn.addEventListener('click', startGame);
+  resetBtn.addEventListener('click', () => {
+    if(confirm('Reset all game progress and best score?')){
+      resetGameState(true);
+    }
+  });
+
+  submitBtn.addEventListener('click', () => {
+    checkAnswer(answerInput.value);
+  });
+
+  hintBtn.addEventListener('click', () => {
+    giveHint();
+  });
+
+  skipBtn.addEventListener('click', () => {
+    // skip costs small penalty
+    score = Math.max(0, score - 2);
+    scoreEl.textContent = score;
+    streak = 0;
+    streakEl.textContent = streak;
+    generateNext();
+  });
+
+  giveUpBtn.addEventListener('click', () => {
+    if(!current) return;
+    const sol = solveExact(current.a,current.b,current.c);
+    let solStr = '';
+    if(sol){
+      solStr = (sol.den===1) ? String(sol.num) : `${sol.num}/${sol.den}`;
+      // also friendly decimal
+      const dec = (sol.num/sol.den);
+      feedback.innerHTML = `Answer: <strong>${solStr}</strong> (${formatNumber(dec)})`;
+      feedback.className = 'sub';
+    } else {
+      feedback.textContent = 'Cannot compute solution.';
+      feedback.className = 'wrong';
+    }
+    // penalty and next question
+    score = Math.max(0, score - 5);
+    scoreEl.textContent = score;
+    streak = 0;
+    streakEl.textContent = streak;
+    setTimeout(() => generateNext(), 1200);
+  });
+
+  // handle Enter key to submit
+  answerInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      submitBtn.click();
+    }
+  });
+
+  // keep best score displayed on load
+  (function init(){
+    scoreEl.textContent = score;
+    streakEl.textContent = streak;
+    livesEl.textContent = lives;
+    timerText.textContent = '—';
+    timerBar.style.width = '100%';
+    bestScoreEl.textContent = 'Best: ' + (bestScore || '—');
+    equationInfo.textContent = `Difficulty: ${difficultySel.value[0].toUpperCase() + difficultySel.value.slice(1)} • Mode: ${modeSel.value}`;
+    // small keyboard shortcut: S to start
+    window.addEventListener('keydown', (e) => {
+      if(e.key.toLowerCase() === 's' && !startBtn.disabled){
+        startBtn.click();
+      }
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
